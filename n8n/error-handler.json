@@ -1,0 +1,46 @@
+{
+  "name": "LendLoop - Error handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c3d4e5f6-0001-4000-8000-000000000001",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error workflow: make failures visible instead of silent.\n// Production: replace the log with a Slack/email/PagerDuty alert node.\nconst e = $input.first().json;\nconsole.error(\n  `[LendLoop] Workflow \"${e.workflow?.name}\" failed: ${e.execution?.error?.message}. ` +\n  `Execution: ${e.execution?.url}`\n);\nreturn [{ json: { alerted: true, channel: 'mock-log' } }];"
+      },
+      "id": "c3d4e5f6-0002-4000-8000-000000000002",
+      "name": "Alert (mock log)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Alert (mock log)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

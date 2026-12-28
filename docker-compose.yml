@@ -1,0 +1,22 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # Required so workflow Code nodes can read the shared secret from the
+      # environment instead of having it pasted into exported workflow JSON.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # Allows `require('crypto')` in Code nodes for HMAC sign/verify.
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      - LENDLOOP_WEBHOOK_SECRET=${LENDLOOP_WEBHOOK_SECRET:?set LENDLOOP_WEBHOOK_SECRET in .env}
+      - CONVEX_HTTP_URL=${CONVEX_HTTP_URL:?set CONVEX_HTTP_URL in .env}
+      # Set this to a publicly reachable URL in production so Convex can
+      # reach the webhook; localhost only works for local testing.
+      - WEBHOOK_URL=http://localhost:5678/
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
